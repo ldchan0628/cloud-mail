@@ -1,5 +1,13 @@
 import { emailConst } from '../const/entity-const';
 
+function sanitizeDiffHours(diffHours) {
+	const num = Number(diffHours);
+	if (!Number.isFinite(num) || num < -24 || num > 24) {
+		return 0;
+	}
+	return num;
+}
+
 const analysisDao = {
 	async numberCount(c) {
 		const { results } = await c.env.db.prepare(`
@@ -49,6 +57,7 @@ const analysisDao = {
 	},
 
 	async userDayCount(c, diffHours) {
+		diffHours = sanitizeDiffHours(diffHours);
 		const { results } = await c.env.db.prepare(`
             SELECT
                 DATE(create_time,'+${diffHours} hours') AS date,
@@ -66,6 +75,7 @@ const analysisDao = {
 	},
 
 	async receiveDayCount(c, diffHours) {
+		diffHours = sanitizeDiffHours(diffHours);
 		const { results } = await c.env.db.prepare(`
             SELECT
                 DATE(create_time,'+${diffHours} hours') AS date,
@@ -84,6 +94,7 @@ const analysisDao = {
 	},
 
 	async sendDayCount(c, diffHours) {
+		diffHours = sanitizeDiffHours(diffHours);
 		const { results } = await c.env.db.prepare(`
             SELECT
                 DATE(create_time,'+${diffHours} hours') AS date,
